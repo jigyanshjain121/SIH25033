@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PM Internship Matching System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect width="40" height="40" rx="8" fill="#4F46E5"/>
+                    <path d="M20 10L25 15L20 20L15 15L20 10Z" fill="white"/>
+                    <path d="M20 20L25 25L20 30L15 25L20 20Z" fill="white" opacity="0.7"/>
+                </svg>
+                <h1>PM Internship Matching System</h1>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+                <button class="tab-btn" data-tab="candidates">Candidates</button>
+                <button class="tab-btn" data-tab="internships">Internships</button>
+                <button class="tab-btn" data-tab="matching">AI Matching</button>
+                <button class="tab-btn" data-tab="reports">Reports</button>
+            </nav>
+        </header>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-header">
+                <h2>System Overview</h2>
+                <button class="btn-primary" onclick="runQuickMatch()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                    </svg>
+                    Quick Match All
+                </button>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon candidates-icon">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total Candidates</h3>
+                        <p class="stat-number" id="totalCandidates">0</p>
+                        <span class="stat-label">Registered</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon internships-icon">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Available Internships</h3>
+                        <p class="stat-number" id="totalInternships">0</p>
+                        <span class="stat-label">Positions</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon matches-icon">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Successful Matches</h3>
+                        <p class="stat-number" id="totalMatches">0</p>
+                        <span class="stat-label">Placements</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon score-icon">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Avg Match Score</h3>
+                        <p class="stat-number" id="avgScore">0%</p>
+                        <span class="stat-label">Compatibility</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Match Distribution by Score</h3>
+                    <canvas id="scoreChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Diversity Metrics</h3>
+                    <canvas id="diversityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidates Tab -->
+        <div id="candidates" class="tab-content">
+            <div class="section-header">
+                <h2>Candidate Management</h2>
+                <div class="action-buttons">
+                    <input type="text" id="candidateSearch" placeholder="Search candidates..." class="search-input">
+                    <button class="btn-secondary" onclick="filterCandidates()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M6 10.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zm-2-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/>
+                        </svg>
+                        Filter
+                    </button>
+                    <button class="btn-primary" onclick="addCandidate()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                        </svg>
+                        Add Candidate
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>University</th>
+                            <th>GPA</th>
+                            <th>Skills</th>
+                            <th>Location Pref</th>
+                            <th>Category</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="candidatesTableBody">
+                        <!-- Candidates will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Internships Tab -->
+        <div id="internships" class="tab-content">
+            <div class="section-header">
+                <h2>Internship Opportunities</h2>
+                <div class="action-buttons">
+                    <input type="text" id="internshipSearch" placeholder="Search internships..." class="search-input">
+                    <select id="sectorFilter" class="filter-select">
+                        <option value="">All Sectors</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="Finance">Finance & Banking</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                    </select>
+                    <button class="btn-primary" onclick="addInternship()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                        </svg>
+                        Add Internship
+                    </button>
+                </div>
+            </div>
+            
+            <div class="internships-grid" id="internshipsGrid">
+                <!-- Internship cards will be loaded here -->
+            </div>
+        </div>
+
+        <!-- AI Matching Tab -->
+        <div id="matching" class="tab-content">
+            <div class="matching-header">
+                <h2>AI-Powered Matching Engine</h2>
+                <p class="subtitle">Our intelligent algorithm considers skills, location preferences, academic performance, and diversity factors to find the perfect match.</p>
+            </div>
+            
+            <div class="matching-controls">
+                <div class="control-group">
+                    <label>Matching Mode</label>
+                    <select id="matchingMode" class="control-select">
+                        <option value="auto">Automatic (Best Match)</option>
+                        <option value="manual">Manual Selection</option>
+                        <option value="batch">Batch Processing</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label>Priority Factor</label>
+                    <select id="priorityFactor" class="control-select">
+                        <option value="balanced">Balanced</option>
+                        <option value="skills">Skills Priority</option>
+                        <option value="diversity">Diversity Priority</option>
+                        <option value="location">Location Priority</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label>Min Match Score</label>
+                    <input type="range" id="minScore" min="0" max="100" value="50" class="score-slider">
+                    <span id="minScoreValue">50%</span>
+                </div>
+                
+                <button class="btn-primary btn-large" onclick="startMatching()">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 3a7 7 0 100 14 7 7 0 000-14zM8 10l4-2v4l-4-2z"/>
+                    </svg>
+                    Start AI Matching
+                </button>
+            </div>
+            
+            <div id="matchingProgress" class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text">Processing matches... <span id="progressPercent">0%</span></p>
+            </div>
+            
+            <div id="matchingResults" class="matching-results" style="display: none;">
+                <h3>Matching Results</h3>
+                <div class="results-summary">
+                    <div class="result-stat">
+                        <span class="result-label">Candidates Matched:</span>
+                        <span class="result-value" id="matchedCount">0</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-label">Average Score:</span>
+                        <span class="result-value" id="avgMatchScore">0%</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-label">Processing Time:</span>
+                        <span class="result-value" id="processingTime">0s</span>
+                    </div>
+                </div>
+                
+                <div class="matches-list" id="matchesList">
+                    <!-- Match results will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <div class="reports-header">
+                <h2>Analytics & Reports</h2>
+                <div class="report-actions">
+                    <button class="btn-secondary" onclick="generateReport()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                        Generate Report
+                    </button>
+                    <button class="btn-secondary" onclick="exportData()">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8.5 6.5a.5.5 0 0 0-1 0v3.793L6.354 9.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 10.293V6.5z"/>
+                            <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                        </svg>
+                        Export Data
+                    </button>
+                </div>
+            </div>
+            
+            <div class="report-grid">
+                <div class="report-card">
+                    <h3>Diversity Report</h3>
+                    <div id="diversityReport" class="report-content">
+                        <!-- Diversity metrics will be displayed here -->
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <h3>Sector Distribution</h3>
+                    <canvas id="sectorChart"></canvas>
+                </div>
+                
+                <div class="report-card">
+                    <h3>Location Analysis</h3>
+                    <canvas id="locationChart"></canvas>
+                </div>
+                
+                <div class="report-card">
+                    <h3>Skills Gap Analysis</h3>
+                    <div id="skillsGapReport" class="report-content">
+                        <!-- Skills gap analysis will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for candidate/internship forms -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
